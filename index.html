@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Senin İçin 🌸</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 38%, #2e1222 0%, #160710 55%, #080205 100%);
+      color: #fff5f7;
+      font-family: 'Montserrat', sans-serif;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 16px 26px;
+      user-select: none;
+    }
+
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .top-hint {
+      z-index: 4;
+      text-align: center;
+      font-size: 0.8rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 224, 232, 0.9);
+      background: rgba(255, 182, 193, 0.1);
+      border: 1px solid rgba(255, 182, 193, 0.24);
+      padding: 8px 18px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .bouquet-stage {
+      position: relative;
+      z-index: 2;
+      width: min(480px, 96vw);
+      height: min(440px, 56vh);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .ambient-glow {
+      position: absolute;
+      width: 78%;
+      height: 78%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 117, 143, 0.34) 0%, rgba(201, 24, 74, 0.12) 52%, transparent 75%);
+      filter: blur(22px);
+      transform: scale(0.75);
+      opacity: 0.45;
+      transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.4s ease;
+    }
+
+    .full-bloom .ambient-glow {
+      transform: scale(1.3);
+      opacity: 1;
+      animation: glowPulse 4.5s infinite ease-in-out;
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { transform: scale(1.22); opacity: 0.82; }
+      50% { transform: scale(1.36); opacity: 1; }
+    }
+
+    svg#bouquetSvg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 18px 32px rgba(0, 0, 0, 0.65));
+    }
+
+    .full-bloom svg#bouquetSvg {
+      animation: bouquetSway 5.5s infinite ease-in-out;
+      transform-origin: 250px 440px;
+    }
+
+    @keyframes bouquetSway {
+      0%, 100% { transform: rotate(0deg) translateY(0px); }
+      50% { transform: rotate(1deg) translateY(-4px); }
+    }
+
+    /* Başlangıçta görünür gonca / açılınca tam çiçek */
+    .flower-head {
+      transform: scale(0.52) rotate(-12deg);
+      opacity: 0.92;
+      transition: transform 1.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s ease;
+    }
+
+    .flower-head.bloomed {
+      transform: scale(1) rotate(0deg);
+      opacity: 1;
+    }
+
+    .flower-head.pulse-again {
+      animation: popPulse 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popPulse {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.09); }
+      100% { transform: scale(1); }
+    }
+
+    /* Not Kartı */
+    .note-card {
+      z-index: 4;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      background: linear-gradient(145deg, rgba(255, 240, 244, 0.09), rgba(255, 182, 193, 0.03));
+      border: 1px solid rgba(255, 194, 209, 0.28);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 22px;
+      padding: 18px 22px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(24px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 1.1s ease 0.25s, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+    }
+
+    .note-card.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .note-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #ffccd5;
+      margin-bottom: 6px;
+    }
+
+    .note-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.18rem;
+      line-height: 1.5;
+      color: #fff0f3;
+      font-weight: 500;
+    }
+
+    .note-sign {
+      margin-top: 10px;
+      font-size: 0.76rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255, 182, 193, 0.85);
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="bgCanvas"></canvas>
+
+  <div class="top-hint" id="hintText">Dokunarak çiçekleri aç • 0 / 4</div>
+
+  <div class="bouquet-stage" id="bouquetStage">
+    <div class="ambient-glow"></div>
+    <svg id="bouquetSvg" viewBox="0 0 500 460" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="peonyDeep" cx="50%" cy="78%" r="75%">
+          <stop offset="0%" stop-color="#a4133c" />
+          <stop offset="55%" stop-color="#ff4d6d" />
+          <stop offset="100%" stop-color="#ffccd5" />
+        </radialGradient>
+
+        <radialGradient id="peonySoft" cx="50%" cy="78%" r="75%">
+          <stop offset="0%" stop-color="#ff758f" />
+          <stop offset="60%" stop-color="#ffb3c1" />
+          <stop offset="100%" stop-color="#fff0f3" />
+        </radialGradient>
+
+        <radialGradient id="peonyCream" cx="50%" cy="78%" r="75%">
+          <stop offset="0%" stop-color="#f4978e" />
+          <stop offset="55%" stop-color="#fbc4ab" />
+          <stop offset="100%" stop-color="#fff8f6" />
+        </radialGradient>
+
+        <radialGradient id="peonyBlush" cx="50%" cy="78%" r="75%">
+          <stop offset="0%" stop-color="#c9184a" />
+          <stop offset="58%" stop-color="#ff8fa3" />
+          <stop offset="100%" stop-color="#ffe5ec" />
+        </radialGradient>
+
+        <linearGradient id="stemGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+          <stop offset="0%" stop-color="#1b4332" />
+          <stop offset="100%" stop-color="#52b788" />
+        </linearGradient>
+
+        <radialGradient id="leafGrad" cx="30%" cy="80%" r="85%">
+          <stop offset="0%" stop-color="#1b4332" />
+          <stop offset="65%" stop-color="#2d6a4f" />
+          <stop offset="100%" stop-color="#74c69d" />
+        </radialGradient>
+
+        <radialGradient id="goldCenter" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff3b0" />
+          <stop offset="60%" stop-color="#ffd166" />
+          <stop offset="100%" stop-color="#e07a5f" />
+        </radialGradient>
+      </defs>
+
+      <g id="stemsLayer"></g>
+      <g id="leavesLayer"></g>
+      <g id="flowersLayer"></g>
+
+      <!-- Kurdele -->
+      <g id="ribbonLayer">
+        <path d="M 225 380 Q 250 392 275 380 L 272 394 Q 250 404 228 394 Z" fill="#ff758f" opacity="0.95"/>
+        <path d="M 248 392 Q 222 422 208 442" stroke="#ffb3c1" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.9"/>
+        <path d="M 252 392 Q 278 422 292 442" stroke="#ff8fa3" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.9"/>
+        <circle cx="250" cy="389" r="7" fill="#ffd6e0"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="note-card" id="noteCard">
+    <div class="note-title">Güzelim,</div>
+    <p class="note-body">
+      Seni kırmayı asla istemem. Bazen kelimeler yanlış yerden çıksa da kalbimdeki yerin hep aynı.
+      Seni çok seviyorum, iyi ki varsın.
+    </p>
+    <div class="note-sign">♥ prensin</div>
+  </div>
+
+  <script>
+    const svgNS = "http://www.w3.org/2000/svg";
+    const stemsLayer = document.getElementById("stemsLayer");
+    const leavesLayer = document.getElementById("leavesLayer");
+    const flowersLayer = document.getElementById("flowersLayer");
+
+    // Dallar baştan görünür
+    const stems = [
+      "M 250 445 Q 248 320 250 185",
+      "M 250 445 Q 210 330 155 225",
+      "M 250 445 Q 290 330 345 225",
+      "M 250 445 Q 195 350 120 295",
+      "M 250 445 Q 305 350 380 295",
+      "M 250 445 Q 225 285 190 135",
+      "M 250 445 Q 275 285 310 135",
+      "M 250 445 Q 250 360 250 285"
+    ];
+
+    stems.forEach((d, idx) => {
+      const path = document.createElementNS(svgNS, "path");
+      path.setAttribute("d", d);
+      path.setAttribute("stroke", "url(#stemGrad)");
+      path.setAttribute("stroke-width", idx === 0 ? "5.5" : "4.2");
+      path.setAttribute("stroke-linecap", "round");
+      path.setAttribute("fill", "none");
+      stemsLayer.appendChild(path);
+    });
+
+    // Yapraklar baştan görünür
+    const leaves = [
+      { x: 145, y: 270, angle: -55, scale: 1.05 },
+      { x: 355, y: 270, angle: 55,  scale: 1.05 },
+      { x: 115, y: 225, angle: -42, scale: 0.9 },
+      { x: 385, y: 225, angle: 42,  scale: 0.9 },
+      { x: 175, y: 165, angle: -35, scale: 0.85 },
+      { x: 325, y: 165, angle: 35,  scale: 0.85 },
+      { x: 195, y: 335, angle: -65, scale: 0.95 },
+      { x: 305, y: 335, angle: 65,  scale: 0.95 },
+      { x: 250, y: 115, angle: 0,   scale: 0.8 }
+    ];
+
+    leaves.forEach(l => {
+      const leaf = document.createElementNS(svgNS, "path");
+      const h = 68 * l.scale;
+      const w = 24 * l.scale;
+      leaf.setAttribute("d", `M ${l.x} ${l.y} C ${l.x - w} ${l.y - h * 0.35}, ${l.x - w * 0.8} ${l.y - h * 0.8}, ${l.x} ${l.y - h} C ${l.x + w * 0.8} ${l.y - h * 0.8}, ${l.x + w} ${l.y - h * 0.35}, ${l.x} ${l.y} Z`);
+      leaf.setAttribute("fill", "url(#leafGrad)");
+      leaf.setAttribute("stroke", "rgba(255,255,255,0.18)");
+      leaf.setAttribute("stroke-width", "0.8");
+      leaf.setAttribute("transform", `rotate(${l.angle} ${l.x} ${l.y})`);
+      leavesLayer.appendChild(leaf);
+    });
+
+    // Çiçekler 4 aşamada açılacak şekilde gruplanıyor
+    const flowerElements = [];
+
+    function createPeony({ cx, cy, size, palette, stageIndex, isBud = false }) {
+      const container = document.createElementNS(svgNS, "g");
+      container.setAttribute("class", "flower-head");
+      container.dataset.stage = stageIndex;
+      container.style.transformOrigin = `${cx}px ${cy}px`;
+
+      const layers = isBud
+        ? [
+            { count: 6, w: size * 0.5, h: size * 0.98, ruffle: size * 0.14, offset: 0 },
+            { count: 5, w: size * 0.38, h: size * 0.74, ruffle: size * 0.1, offset: 30 }
+          ]
+        : [
+            { count: 9, w: size * 0.58, h: size * 1.16, ruffle: size * 0.22, offset: 0 },
+            { count: 8, w: size * 0.46, h: size * 0.92, ruffle: size * 0.18, offset: 22 },
+            { count: 7, w: size * 0.35, h: size * 0.68, ruffle: size * 0.13, offset: 12 },
+            { count: 6, w: size * 0.24, h: size * 0.44, ruffle: size * 0.08, offset: 28 }
+          ];
+
+      layers.forEach(layer => {
+        for (let i = 0; i < layer.count; i++) {
+          const angle = (360 / layer.count) * i + layer.offset;
+          const petal = document.createElementNS(svgNS, "path");
+          const d = `M ${cx} ${cy}
+                     C ${cx - layer.w} ${cy - layer.h * 0.35},
+                       ${cx - layer.w * 1.15} ${cy - layer.h * 0.85},
+                       ${cx - layer.ruffle} ${cy - layer.h}
+                     Q ${cx} ${cy - layer.h * 1.08},
+                       ${cx + layer.ruffle} ${cy - layer.h}
+                     C ${cx + layer.w * 1.15} ${cy - layer.h * 0.85},
+                       ${cx + layer.w} ${cy - layer.h * 0.35},
+                       ${cx} ${cy} Z`;
+          petal.setAttribute("d", d);
+          petal.setAttribute("fill", `url(#${palette})`);
+          petal.setAttribute("stroke", "rgba(255, 255, 255, 0.34)");
+          petal.setAttribute("stroke-width", "0.8");
+          petal.setAttribute("transform", `rotate(${angle} ${cx} ${cy})`);
+          container.appendChild(petal);
+        }
+      });
+
+      const core = document.createElementNS(svgNS, "circle");
+      core.setAttribute("cx", cx);
+      core.setAttribute("cy", cy);
+      core.setAttribute("r", isBud ? size * 0.13 : size * 0.16);
+      core.setAttribute("fill", "url(#goldCenter)");
+      container.appendChild(core);
+
+      if (!isBud) {
+        for (let i = 0; i < 10; i++) {
+          const a = (Math.PI * 2 * i) / 10;
+          const dot = document.createElementNS(svgNS, "circle");
+          dot.setAttribute("cx", cx + Math.cos(a) * (size * 0.22));
+          dot.setAttribute("cy", cy + Math.sin(a) * (size * 0.22));
+          dot.setAttribute("r", "1.8");
+          dot.setAttribute("fill", "#ffe169");
+          container.appendChild(dot);
+        }
+      }
+
+      flowersLayer.appendChild(container);
+      flowerElements.push(container);
+    }
+
+    // 1. dokunuş: Merkez ana şakayık
+    // 2. dokunuş: Sağ ve sol orta şakayıklar
+    // 3. dokunuş: Alt orta şakayık ve üst tomurcuklar
+    // 4. dokunuş: Yan tomurcuklar ve tam buket
+    const bouquetFlowers = [
+      { cx: 250, cy: 185, size: 68, palette: "peonyDeep",  stageIndex: 1, isBud: false },
+      { cx: 155, cy: 222, size: 54, palette: "peonySoft",  stageIndex: 2, isBud: false },
+      { cx: 345, cy: 222, size: 54, palette: "peonyCream", stageIndex: 2, isBud: false },
+      { cx: 250, cy: 282, size: 50, palette: "peonyBlush", stageIndex: 3, isBud: false },
+      { cx: 190, cy: 132, size: 34, palette: "peonyCream", stageIndex: 3, isBud: true },
+      { cx: 310, cy: 132, size: 34, palette: "peonySoft",  stageIndex: 3, isBud: true },
+      { cx: 118, cy: 295, size: 38, palette: "peonyBlush", stageIndex: 4, isBud: true },
+      { cx: 382, cy: 295, size: 38, palette: "peonyCream", stageIndex: 4, isBud: true }
+    ];
+
+    bouquetFlowers.forEach(createPeony);
+
+    // Arka plan süzülen yaprak ve ışık tozları
+    const canvas = document.getElementById("bgCanvas");
+    const ctx = canvas.getContext("2d");
+    let items = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    class FloatingItem {
+      constructor(burst = false) {
+        this.burst = burst;
+        this.isPetal = burst ? Math.random() > 0.35 : Math.random() > 0.65;
+        if (burst) {
+          this.x = canvas.width / 2 + (Math.random() - 0.5) * 110;
+          this.y = canvas.height * 0.42;
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 1.8 + Math.random() * 4.4;
+          this.vx = Math.cos(angle) * speed;
+          this.vy = Math.sin(angle) * speed - 1.1;
+          this.life = 1;
+          this.decay = 0.01 + Math.random() * 0.008;
+        } else {
+          this.x = Math.random() * canvas.width;
+          this.y = Math.random() * canvas.height;
+          this.vx = (Math.random() - 0.5) * 0.7;
+          this.vy = this.isPetal ? (0.4 + Math.random() * 0.7) : -(0.3 + Math.random() * 0.6);
+          this.life = 0.25 + Math.random() * 0.55;
+          this.decay = 0;
+        }
+        this.size = this.isPetal ? (4 + Math.random() * 5) : (1.5 + Math.random() * 2.5);
+        this.rot = Math.random() * Math.PI * 2;
+        this.rotSpeed = (Math.random() - 0.5) * 0.04;
+        this.color = Math.random() > 0.3 ? "255, 179, 193" : "255, 225, 130";
+      }
+
+      update() {
+        this.x += this.vx + Math.sin(this.rot) * 0.25;
+        this.y += this.vy;
+        this.rot += this.rotSpeed;
+
+        if (this.burst) {
+          this.vx *= 0.97;
+          this.vy = this.vy * 0.97 + 0.02;
+          this.life -= this.decay;
+        } else {
+          if (this.y > canvas.height + 15) this.y = -15;
+          if (this.y < -15) this.y = canvas.height + 15;
+          if (this.x > canvas.width + 15) this.x = -15;
+          if (this.x < -15) this.x = canvas.width + 15;
+        }
+      }
+
+      draw() {
+        if (this.life <= 0) return;
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rot);
+        ctx.fillStyle = `rgba(${this.color}, ${Math.max(0, this.life)})`;
+
+        if (this.isPetal) {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, this.size, this.size * 0.55, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, this.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    for (let i = 0; i < 42; i++) items.push(new FloatingItem(false));
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      items = items.filter(i => !i.burst || i.life > 0);
+      for (const item of items) {
+        item.update();
+        item.draw();
+      }
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    // Her dokunuşta çiçekleri sırayla açma
+    const stage = document.getElementById("bouquetStage");
+    const noteCard = document.getElementById("noteCard");
+    const hintText = document.getElementById("hintText");
+    const totalStages = 4;
+    let currentStage = 0;
+
+    stage.addEventListener("click", () => {
+      if (currentStage < totalStages) {
+        currentStage += 1;
+
+        flowerElements.forEach(el => {
+          if (Number(el.dataset.stage) <= currentStage) {
+            el.classList.add("bloomed");
+          }
+        });
+
+        for (let i = 0; i < 36; i++) items.push(new FloatingItem(true));
+
+        if (currentStage < totalStages) {
+          hintText.textContent = `Çiçekler açılıyor • ${currentStage} / ${totalStages}`;
+        } else {
+          document.body.classList.add("full-bloom");
+          noteCard.classList.add("visible");
+          hintText.textContent = "Hepsi açıldı • Tekrar dokunabilirsin";
+          for (let i = 0; i < 55; i++) items.push(new FloatingItem(true));
+        }
+      } else {
+        // Hepsi açıldıktan sonra her dokunuşta çiçekler tatlı bir nabız atar ve yaprak saçar
+        flowerElements.forEach(el => {
+          el.classList.remove("pulse-again");
+          void el.offsetWidth;
+          el.classList.add("pulse-again");
+        });
+        for (let i = 0; i < 35; i++) items.push(new FloatingItem(true));
+      }
+    });
+  </script>
+</body>
+</html>
